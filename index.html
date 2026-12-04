@@ -242,6 +242,8 @@ const KEY="caught-darling-v2";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
+const OLD=["Becca","Jess","Priya","Sophie","Tash"];
+const isExample=s=>!!s&&Array.isArray(s.players)&&s.players.length>0&&s.players.every(x=>OLD.includes(x.name));
 const sample=()=>({sel:null,used:[],players:["Ailsa","Dena","Sophie","Iona","Saanya","Lois","Amy","Siobhan"].map(n=>({id:uid(),name:n,single:false,dare:null,swaps:1,pts:0,caught:0}))});
 let S, view="idle", dl=null;
 
@@ -378,6 +380,7 @@ function start(d){
     if(v1&&Array.isArray(v1.players)&&v1.players.length){S=v1;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
     else S=null;
   }
+  if(isExample(S))S=null;
   if(!S||!Array.isArray(S.players))S=sample();
   if(!S.sel&&S.players[0])S.sel=S.players[0].id;
   render();
@@ -399,6 +402,7 @@ window.claude?.use?.("downloads").then(n=>{dl=n}).catch(()=>{});
     ref=r;ready=true;
     const d=snap.exists&&snap.data();
     let remote=null;try{remote=d&&d.state?JSON.parse(d.state):null}catch(e){}
+    if(isExample(remote))remote=null;
     if(remote&&Array.isArray(remote.players)&&remote.at&&remote.at>=(S.at||0)){S=remote;view="idle";if(!S.sel&&S.players[0])S.sel=S.players[0].id;render();note("Saved to your Claude account, so it survives refreshes and app restarts.")}
     else push();
   }catch(e){off()}
