@@ -135,7 +135,7 @@ dialog p{margin:10px 0 0;font-weight:700;text-align:center}
         <input id="newName" placeholder="Add a name" maxlength="24" aria-label="New player's name" autocomplete="off">
         <button class="btn" type="submit">Add</button>
       </form>
-      <p class="small">Names are examples, so rename or remove them. Singles mode follows each player, so only she gets the single dares. Everything saves on this device.</p>
+      <p class="small">Names are examples, so rename or remove them. Singles mode follows each player, so only she gets the single dares. <span id="saveNote">Saving to this device…</span></p>
     </section>
     <section class="panel" aria-labelledby="h-rules">
       <h2 id="h-rules">House rules</h2>
@@ -245,7 +245,16 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const sample=()=>({sel:null,used:[],players:["Becca","Jess","Priya","Sophie","Tash"].map((n,i)=>({id:uid(),name:n,single:i===3,dare:null,swaps:1,pts:0,caught:0}))});
 let S, view="idle", dl=null;
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let ref=null,ready=false,busy=false,again=false;
+function note(t){const n=$("saveNote");if(n)n.textContent=t}
+async function push(){
+  if(!ref||!ready)return;if(busy){again=true;return}
+  busy=true;
+  try{await ref.set({state:JSON.stringify(S),at:Date.now()});note("Saved to your Claude account, so it survives refreshes and app restarts.")}
+  catch(e){note("Couldn't save to your account just now. Saved on this device only.")}
+  busy=false;if(again){again=false;push()}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(save.t);save.t=setTimeout(push,600)}
 function cur(){return S.players.find(p=>p.id===S.sel)||null}
 function pick(p){
   const pool=ANY.concat(p.single?SINGLE:TAKEN);
@@ -370,6 +379,23 @@ function start(d){
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 window.claude?.use?.("downloads").then(n=>{dl=n}).catch(()=>{});
+(async()=>{
+  const off=()=>note("Saved on this device only. Open it signed in to Claude to keep your game safe.");
+  if(!window.claude?.use){off();return}
+  try{
+    const [db,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+    const id=u&&await u.id();
+    if(!db||!id){off();return}
+    const r=db.doc("data/users/"+id+"/game");
+    const timer=setTimeout(off,10000);
+    const snap=await r.get();clearTimeout(timer);
+    ref=r;ready=true;
+    const d=snap.exists&&snap.data();
+    let remote=null;try{remote=d&&d.state?JSON.parse(d.state):null}catch(e){}
+    if(remote&&Array.isArray(remote.players)){S=remote;view="idle";if(!S.sel&&S.players[0])S.sel=S.players[0].id;render();note("Saved to your Claude account, so it survives refreshes and app restarts.")}
+    else push();
+  }catch(e){off()}
+})();
 }
 </script>
 </body>
