@@ -254,7 +254,8 @@ async function push(){
   catch(e){note("Couldn't save to your account just now. Saved on this device only.")}
   busy=false;if(again){again=false;push()}
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(save.t);save.t=setTimeout(push,600)}
+let booting=true;
+function save(){if(!booting)S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(save.t);save.t=setTimeout(push,600)}
 function cur(){return S.players.find(p=>p.id===S.sel)||null}
 function pick(p){
   const pool=ANY.concat(p.single?SINGLE:TAKEN);
@@ -375,6 +376,7 @@ function start(d){
   if(!S||!Array.isArray(S.players))S=sample();
   if(!S.sel&&S.players[0])S.sel=S.players[0].id;
   render();
+  booting=false;
 }
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
@@ -392,7 +394,7 @@ window.claude?.use?.("downloads").then(n=>{dl=n}).catch(()=>{});
     ref=r;ready=true;
     const d=snap.exists&&snap.data();
     let remote=null;try{remote=d&&d.state?JSON.parse(d.state):null}catch(e){}
-    if(remote&&Array.isArray(remote.players)){S=remote;view="idle";if(!S.sel&&S.players[0])S.sel=S.players[0].id;render();note("Saved to your Claude account, so it survives refreshes and app restarts.")}
+    if(remote&&Array.isArray(remote.players)&&(remote.at||0)>=(S.at||0)){S=remote;view="idle";if(!S.sel&&S.players[0])S.sel=S.players[0].id;render();note("Saved to your Claude account, so it survives refreshes and app restarts.")}
     else push();
   }catch(e){off()}
 })();
