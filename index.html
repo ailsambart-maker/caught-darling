@@ -93,7 +93,7 @@ dialog p{margin:10px 0 0;font-weight:700;text-align:center}
 <div class="wrap">
 <header>
   <h1>Caught, Darling!</h1>
-  <p class="lede">Draw a secret mission, keep it to yourself, and pull it off before the weekend's over. If anyone catches you at it, you're out.</p>
+  <p class="lede">Draw a secret dare, keep it to yourself, and pull it off in front of everyone. If anyone works out it's a dare, you're out.</p>
 </header>
 
 <div class="grid">
@@ -110,7 +110,7 @@ dialog p{margin:10px 0 0;font-weight:700;text-align:center}
           <span class="face front">
             <span><span class="tag" id="fTag">Taken edition</span><br><span class="for" id="fFor">Secret mission for you</span></span>
             <span class="dare" id="fDare"></span>
-            <span class="foot">Do it without being caught.<br>Spotted? You're out, darling.</span>
+            <span class="foot">Never admit it's a dare.<br>Get rumbled? You're out, darling.</span>
           </span>
         </span>
       </button>
@@ -145,6 +145,7 @@ dialog p{margin:10px 0 0;font-weight:700;text-align:center}
         <li>Pull it off sneakily and you score a point, then draw again.</li>
         <li>If someone calls you out mid-mission, you're caught. No points for you.</li>
         <li>You get one swap per card, so use it wisely.</li>
+        <li>Cheeky, not cruel: if a stranger isn't into it, back off and take the loss.</li>
       </ol>
     </section>
   </div>
@@ -161,76 +162,83 @@ dialog p{margin:10px 0 0;font-weight:700;text-align:center}
 <script>
 {
 const ANY=[
-"Get someone to say the word \"iconic\" before you do.",
-"Get someone to do a full twirl.",
-"Get someone to compliment your shoes.",
-"Swap seats with someone without them noticing.",
-"Get someone to sing a line of a 90s girl-band song.",
-"Get someone to tell you their star sign, then their rising.",
-"Get someone to say \"slay\" out loud.",
-"Hide something in someone's bag, then get them to find it.",
-"Get someone to fix your hair or your outfit.",
-"Get someone to say \"fabulous\".",
-"Get someone to high-five you three times in one day.",
-"Get someone to try on something of yours.",
-"Get someone to read their horoscope aloud.",
-"Get someone to confess their guiltiest pleasure song.",
-"Get the whole group into one photo doing peace signs.",
-"Get someone to say your full name, middle name included.",
-"Get someone to do a celebrity impression.",
-"Get someone to say the word \"pineapple\".",
-"Get someone to slow-dance with you in the kitchen.",
-"Get someone to give you the last bite of their food.",
-"Get someone to order exactly the same drink as you.",
-"Get someone to say \"yes, queen\".",
-"Make someone laugh so hard they snort.",
-"Get someone to wear sunglasses indoors.",
-"Get someone to ask you \"are you OK?\"",
-"Get someone to play with your hair.",
-"Get someone to hum a TV theme tune.",
-"Get someone to rank everyone's outfits tonight.",
-"Get someone to do a catwalk strut across the room.",
-"Get someone to give a toast, any toast.",
-"Get someone to tell you their most embarrassing drunk story.",
-"Get someone to put on your lipstick or gloss.",
-"Get someone to say \"I'm literally obsessed\".",
-"Get two people to argue about the best pop diva.",
-"Get someone to take a photo of you from a very low angle.",
-"Get someone to describe you as \"a lot\".",
-"Get someone to do a dramatic hair flip.",
-"Get someone to call you \"babe\" three times.",
-"Get someone to show you the last meme they saved.",
-"Get someone to agree to a matching outfit for tomorrow."
+"Get someone to spank your bum.",
+"Get down on all fours and moo until someone asks what you're doing.",
+"Ask for a bite of someone's food, then take an absolutely massive bite.",
+"Convince a waiter it's your birthday and get a candle in something.",
+"Get a stranger to sing Happy Birthday to you.",
+"Order a drink in an outrageous accent and keep it up all night.",
+"Ask the bartender for \"something that tastes like heartbreak\" and act devastated by it.",
+"Get a stranger to call you \"Mother\".",
+"Get a stranger to rate your outfit out of ten, then argue with the score.",
+"Do the worm on a public floor.",
+"Shout \"SHE SAID YES!\" in a public place.",
+"Serenade a stranger with one line of a love song, full eye contact.",
+"Lick someone's elbow.",
+"Get someone to sit on your lap.",
+"Get someone to sniff your armpit and say what it smells like.",
+"Get someone to put an ice cube down your top.",
+"Get someone to give you a lap dance.",
+"Get someone to call you \"Daddy\".",
+"Get someone to burp in your face.",
+"Moan loudly at the first bite of every meal today.",
+"Say \"that's what she said\" five times in one day.",
+"Talk only in song lyrics for five minutes.",
+"Do a full dramatic death scene the next time someone says your name.",
+"Take a loud fake phone call with \"your lawyer\" where strangers can hear.",
+"Tell a stranger you're a famous influencer and ask if they recognise you.",
+"Ask a stranger for dating advice for your \"friend\".",
+"Get a stranger to rate your twerking.",
+"Get a stranger to teach you a dance move, right there and then.",
+"Get a stranger to hug you.",
+"Swap an accessory with a stranger for the rest of the night.",
+"Get a stranger to take a group photo with you lying across everyone like a mermaid.",
+"Get the bar staff to name a cocktail after you.",
+"Ask a shop assistant, straight-faced, if they sell glitter for your bum.",
+"Walk into a room and announce \"I'm back, bitches\" when nobody asked.",
+"Start a slow clap in public until a stranger joins in.",
+"Pretend to trip in public and stay down until someone checks on you.",
+"Whisper everything you say to the waiter for a whole meal.",
+"Lick your plate clean in a restaurant.",
+"Get someone to tell you the dirtiest thing they've ever done.",
+"Get someone to show you the most unhinged photo in their camera roll.",
+"Get someone to read out the last thing they googled.",
+"Get a stranger to tell you their most scandalous holiday story.",
+"Cry over something tiny until someone comforts you.",
+"Get someone to kiss your forehead.",
+"Get someone to wear your bra on their head."
 ];
 const TAKEN=[
-"Get someone to tell the story of how they met their partner.",
-"Get someone to show you a photo of their partner.",
-"Get someone to tell you what their partner is saved as in their phone.",
-"Get someone to send their partner a voice note while you're in earshot.",
-"Get someone to reveal their partner's most annoying habit.",
-"Get someone to name their celebrity hall pass.",
-"Get someone to describe their dream anniversary gift.",
-"Get someone to read you the last text from their partner.",
-"Get someone to do an impression of their partner.",
-"Get someone to tell you their partner's most cringe chat-up line.",
-"Get someone to say their partner's name three times in one chat.",
-"Get someone to reveal who said \"I love you\" first."
+"Ring your partner, tell them you've got a tattoo of their name, and hold it for a full minute.",
+"Text your partner \"we need to talk\" and wait five minutes before explaining.",
+"Get someone to tell you the weirdest place they've done it.",
+"Get someone to read out the last flirty text they sent their partner.",
+"Get someone to show you the worst photo of their partner on their phone.",
+"Get someone to rate their partner's kissing out of ten.",
+"Get someone to send their partner a voice note of themselves mooing.",
+"Get someone to spill their partner's weirdest habit in bed.",
+"Get someone to reveal their pet name, then use it on them all day.",
+"Show a stranger a photo of your partner and ask if they're out of your league.",
+"Get a stranger to guess what your partner does for a living from a photo.",
+"Get someone to do an impression of their partner trying to flirt.",
+"Get someone to admit their body count."
 ];
 const SINGLE=[
-"Get someone to rate your dating-app opener out of ten.",
-"Get the group to describe your ideal match.",
-"Get someone to offer to set you up with someone.",
-"Get someone to tell you their worst-ever chat-up line.",
-"Get someone to say \"you're such a catch\".",
-"Get someone to write you a one-line dating bio.",
-"Get someone to raise a toast to the single life.",
-"Get someone to swipe on your dating app for a full minute.",
-"Get someone to name a celebrity you should date.",
-"Get someone to tell you their red-flag deal-breaker.",
-"Get someone to plan your dream first date out loud.",
-"Get someone to call you \"the hot single friend\"."
+"Get a stranger's number.",
+"Get a stranger to buy you a drink.",
+"Use the cheesiest chat-up line you know on the bartender.",
+"Get a stranger to tell you their best chat-up line, then use it on someone else.",
+"Propose to a stranger, down on one knee, and don't break character.",
+"Let the group swipe on your dating app for two minutes and message whoever they pick.",
+"Slide into a celebrity's DMs and show the group.",
+"Get a stranger to slow-dance with you.",
+"Send \"u up?\" to an ex or a situationship.",
+"Get a stranger to rate your flirting out of ten.",
+"Wink at a stranger until they wink back.",
+"Get a stranger to write you a dating-app bio from looks alone.",
+"Get someone to set you up on a date this weekend."
 ];
-const KEY="caught-darling-v1";
+const KEY="caught-darling-v2";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -329,7 +337,7 @@ async function makeImage(p){
   c.fillStyle="#2b0631";let fs=64;c.font=`800 ${fs}px Figtree, sans-serif`;let L=wrap(c,p.dare,w-140);
   while(L.length>6&&fs>40){fs-=4;c.font=`800 ${fs}px Figtree, sans-serif`;L=wrap(c,p.dare,w-140)}
   const lh=fs*1.25,top=y+h/2+70-(L.length*lh)/2;L.forEach((l,i)=>c.fillText(l,W/2,top+i*lh));
-  c.fillStyle="#7a3a80";c.font="700 34px Figtree, sans-serif";c.fillText("Do it without being caught.",W/2,y+h-110);c.fillText("Spotted? You're out, darling.",W/2,y+h-62);
+  c.fillStyle="#7a3a80";c.font="700 34px Figtree, sans-serif";c.fillText("Never admit it's a dare.",W/2,y+h-110);c.fillText("Get rumbled? You're out, darling.",W/2,y+h-62);
   c.fillStyle="#2b0631";c.font="700 30px Figtree, sans-serif";c.fillText("Keep this to yourself",W/2,H-50);
   return new Promise(res=>cv.toBlob(b=>res(b),"image/png"));
 }
