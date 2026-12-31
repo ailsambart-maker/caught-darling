@@ -99,6 +99,16 @@ form.add{display:flex;gap:8px;margin-top:12px}
 .rules{margin:0;padding-left:1.2em}
 .rules li{margin-bottom:6px}
 .small{font-size:13px;color:var(--soft);margin:10px 0 0}
+.packs{border:0;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.packs legend{font-weight:800;margin-bottom:6px;padding:0}
+.pack{position:relative;border:2px solid var(--soft);border-radius:18px;padding:12px;cursor:pointer;display:block;font-weight:400;margin:0}
+.pack input{position:absolute;opacity:0;width:1px;height:1px}
+.pack b{display:block;font:400 20px/1.1 Shrikhand,cursive;margin-bottom:4px}
+.pack span{display:block;font-size:14px;font-weight:700;color:var(--soft)}
+.pack:has(input:checked){background:var(--yel);color:var(--deep);border-color:var(--yel)}
+.pack:has(input:checked) span{color:var(--deep)}
+.pack:has(input:focus-visible){outline:3px solid var(--yel);outline-offset:3px}
+.packtag{font-weight:800;color:var(--deep)}
 .err{background:var(--paper);color:var(--deep);border-radius:18px;padding:12px 16px;font-weight:700;margin-bottom:18px;box-shadow:0 0 0 3px var(--deep)}
 dialog{border:0;border-radius:28px;padding:20px;background:var(--deep);color:var(--paper);width:min(440px,calc(100vw - 32px));box-shadow:0 0 0 4px var(--yel)}
 dialog::backdrop{background:rgba(43,6,49,.75)}
@@ -120,6 +130,7 @@ dialog p{text-align:center;font-weight:700}
   <h1>Caught, Darling!</h1>
   <div class="bar" id="topbar" hidden>
     <span class="code" id="codeTag" aria-label="Game code"></span>
+    <span class="packtag" id="packTag"></span>
     <button class="btn" id="inviteBtn">Invite the girls</button>
   </div>
 </header>
@@ -128,7 +139,7 @@ dialog p{text-align:center;font-weight:700}
 
 <!-- HOME: start or join -->
 <section id="vHome" hidden>
-  <p class="lede" style="margin-bottom:18px">Everyone gets a secret dare on her own phone. Pull it off without anyone working out it's a dare. Get rumbled and you're caught, darling.</p>
+  <p class="lede" style="margin-bottom:18px">Everyone gets a secret dare on their own phone. Pull it off without anyone working out it's a dare. Get rumbled and you're caught, darling.</p>
   <div class="two">
     <form class="panel" id="joinForm">
       <h2>Join a game</h2>
@@ -139,7 +150,12 @@ dialog p{text-align:center;font-weight:700}
     </form>
     <form class="panel" id="newForm">
       <h2>Start a new game</h2>
-      <label for="namesIn">The girls, one name per line</label>
+      <fieldset class="packs">
+        <legend>Pick a pack</legend>
+        <label class="pack"><input type="radio" name="pack" value="girls" checked><b>Girls Weekend</b><span>Camp, cheeky dares for a girls' trip</span></label>
+        <label class="pack"><input type="radio" name="pack" value="party"><b>House Party</b><span>Chaos for a mixed crowd</span></label>
+      </fieldset>
+      <label for="namesIn">Players, one name per line</label>
       <textarea id="namesIn">Ailsa
 Dena
 Sophie
@@ -219,7 +235,7 @@ Siobhan</textarea>
           <li>Tap the deck to draw your secret dare. Only your phone can see it.</li>
           <li>Save it to your photos so you can't "forget".</li>
           <li>Pull it off, then tap "I pulled it off!" to score a point and show off what you did.</li>
-          <li>Think someone's mid-dare? Hit "Call her out" with your guess. She has to own up if you're right.</li>
+          <li id="ruleCall">Think someone's mid-dare? Hit "Call her out" with your guess. She has to own up if you're right.</li>
           <li>One swap per card. Cheeky, not cruel: if a stranger isn't into it, back off and take the loss.</li>
         </ol>
         <p class="small"><button class="linky" type="button" id="leaveBtn2">Leave this game</button></p>
@@ -232,7 +248,7 @@ Siobhan</textarea>
 <dialog id="dCall">
   <form method="dialog" id="callForm">
     <h2 id="callTitle">Call her out</h2>
-    <label for="guessIn">What do you reckon her dare is?</label>
+    <label for="guessIn" id="guessLbl">What do you reckon her dare is?</label>
     <input id="guessIn" maxlength="140" placeholder="She's trying to get someone to…" autocomplete="off">
     <div class="row"><button class="btn pink" value="go" id="callGo">Call her out</button><button class="btn ghosty" value="cancel" formnovalidate>Never mind</button></div>
   </form>
@@ -346,6 +362,156 @@ const SINGLE=[
 "Get someone to set you up on a date this weekend."
 ];
 
+const P_ANY=[
+"Get someone to give you a piggyback across the room.",
+"Get down on all fours and moo until someone asks what you're doing.",
+"Ask for a bite of someone's food, then take an absolutely massive bite.",
+"Put on the most tragic song you can think of and dance to it like it's your anthem.",
+"Convince someone it's your birthday and get the room to sing to you.",
+"Get someone to draw something on your face.",
+"Get someone to slow-dance with you in the kitchen.",
+"Get someone to sniff your armpit and rate it out of ten.",
+"Hide somewhere and jump out at the next person who finds you.",
+"Give a tearful speech thanking the host for \"everything they've done for you\".",
+"Get someone to swap an item of clothing with you.",
+"Get someone to call you \"Daddy\" or \"Mummy\".",
+"Get someone to hand-feed you a crisp.",
+"Answer the door to the next guest as if you live there.",
+"Reintroduce yourself to someone you've already met, using a fake name, and keep it up.",
+"Start a conga line and get at least three people in it.",
+"Get someone to tell you the worst thing they've ever done at a party.",
+"Invent a cocktail from whatever's in the fridge and get someone to try it.",
+"Get someone to show you the most unhinged photo in their camera roll.",
+"Get someone to read out the last thing they googled.",
+"Moan loudly at the first sip of every drink.",
+"Say \"that's what she said\" five times tonight.",
+"Talk only in song lyrics for five minutes.",
+"Do a full dramatic death scene the next time someone says your name.",
+"Get someone to sit on your lap.",
+"Get someone to burp in your face.",
+"Get someone to do a catwalk strut down the hallway.",
+"Get someone to give you a shoulder massage.",
+"Do the worm in the middle of the room.",
+"Get someone to arm-wrestle you, and make a huge scene whatever happens.",
+"Steal someone's seat every time they get up, three times in a row.",
+"Get someone to drop an ice cube down your top.",
+"Get someone to demonstrate their kissing technique on the back of their hand.",
+"Come out of the toilet and announce, \"I wouldn't go in there for ten minutes.\"",
+"Get someone to tell you the weirdest place they've ever done it.",
+"Get someone to admit their body count.",
+"Get the whole room into one photo, with you lying across the front like a mermaid.",
+"Get someone to ring their mum and tell her they love her.",
+"Take a loud fake phone call with \"your lawyer\" where everyone can hear.",
+"Whisper \"it's happening\" to three different people, then walk off.",
+"Get someone to do your eyeliner.",
+"Get someone to let you put their hair in pigtails.",
+"Lick someone's elbow.",
+"Narrate everything someone does for two minutes like a nature documentary.",
+"Get someone to spoon-feed you something from the fridge.",
+"Start a rumour that the host just got engaged and see how far it spreads.",
+"Get someone to sing a duet with you.",
+"Get someone to give you a lap dance.",
+"Get someone to smell your feet.",
+"Wear your top inside out for an hour and never explain why.",
+"Get someone to call you by a ridiculous nickname you've made up.",
+"Get someone to kiss your cheek.",
+"Get someone to show you their screen time.",
+"Get someone to tell you their most embarrassing hook-up story.",
+"Get someone to confess their celebrity crush, then do an impression of them.",
+"Get someone to twerk.",
+"Get someone to help you search the floor for your \"contact lens\" for two minutes.",
+"Convince a guest you don't know that you're the host's long-lost cousin.",
+"Get someone to let you post a story on their Instagram.",
+"Get three people into a group hug with you.",
+"Give someone a compliment so over the top it's uncomfortable, and hold eye contact.",
+"Get someone to list their own red flags.",
+"Put a sock on your hand and talk only through it for five minutes.",
+"Get someone to play rock, paper, scissors, then celebrate winning like it's a World Cup final.",
+"Get someone to jump into your arms.",
+"Get someone to admit who in the room they fancy.",
+"Get someone to rap a verse with you.",
+"Get someone to give you a tour of the house like an estate agent.",
+"Get someone to let you check their teeth like a horse.",
+"Bark at the next person who walks in, then act completely normal.",
+"Get someone to tell you their weirdest kink.",
+"Get someone to do an impression of the host.",
+"Get someone to hold your hand for a full minute.",
+"Get someone to bite your finger.",
+"Do an interpretive dance to the whole of the next song.",
+"Get someone to admit the last time they cried.",
+"Get someone to plank on the floor with you.",
+"\"Accidentally\" fall asleep on someone's shoulder.",
+"Read someone's palm and make every line of it filthy.",
+"Get someone to rate your outfit out of ten, then argue with the score.",
+"Get someone to blow a raspberry on your arm.",
+"Get someone to describe their worst-ever kiss.",
+"Get someone to lift you off the ground.",
+"Get someone to wear your shoes.",
+"Raise a toast to \"absent friends\" and name someone who's in the toilet.",
+"Get someone to like a photo from years ago on their ex's profile.",
+"Get someone to show you the last message they sent.",
+"Panic that you've lost your phone while holding it, until someone points it out.",
+"Get someone to give you a wedgie.",
+"Get someone to dance on the sofa.",
+"Get someone to talk in an accent for the rest of your conversation.",
+"Get someone to smell your breath and give an honest verdict.",
+"Get someone to hide under a table with you.",
+"Get someone to throw a crisp into your mouth from across the room.",
+"Get someone to tell you their most scandalous family secret.",
+"Walk back into the room and announce, \"I'm so sorry about the dog.\"",
+"Get someone to confess the most money they've wasted on a night out.",
+"Get someone to call you \"Your Majesty\" for the next ten minutes.",
+"Get someone to try on something from the host's wardrobe.",
+"Get someone to re-enact a famous film scene with you."
+];
+const P_TAKEN=[
+"Text your partner \"we need to talk\" and wait five minutes before explaining.",
+"Get someone to show you the worst photo of their partner on their phone.",
+"Get someone to reveal their partner's most annoying habit.",
+"Get someone to rate their partner's kissing out of ten.",
+"Get someone to send their partner a voice note of themselves mooing.",
+"Get someone to read out the last flirty text they sent their partner.",
+"Get a couple to act out how they met, in the middle of the room.",
+"Get someone to reveal their partner's pet name for them, then use it on them all night.",
+"Show someone a photo of your partner and ask if they're out of your league.",
+"Get someone to reveal who said \"I love you\" first.",
+"Get someone to spill their partner's weirdest habit in bed."
+];
+const P_SINGLE=[
+"Get someone's number.",
+"Use the cheesiest chat-up line you know on someone you fancy.",
+"Let the room swipe on your dating app for two minutes and message whoever they pick.",
+"Get someone to slow-dance with you.",
+"Get someone to rate your flirting out of ten.",
+"Wink at someone across the room until they wink back.",
+"Get someone to write you a dating-app bio.",
+"Send \"u up?\" to an ex or a situationship.",
+"Get someone to set you up with another guest.",
+"Get someone to tell you their best chat-up line, then use it on someone else.",
+"Propose to someone, down on one knee, and don't break character.",
+"Get someone to tell you their type, then convince them it's you.",
+"Get someone to show you their dating-app profile."
+];
+const PACKS={
+  girls:{name:"Girls Weekend",any:ANY,taken:TAKEN,single:SINGLE},
+  party:{name:"House Party",any:P_ANY,taken:P_TAKEN,single:P_SINGLE}
+};
+const WORDS={
+  girls:{call:"Call her out",their:"her",Their:"Her",They:"She",has:"she has",crew:"The girls",invite:"Invite the girls",tap:"Tap her name"},
+  party:{call:"Call them out",their:"their",Their:"Their",They:"They",has:"they have",crew:"The players",invite:"Invite everyone",tap:"Tap their name"}
+};
+let pack="girls";
+const w=()=>WORDS[pack]||WORDS.girls;
+const tagFor=p=>pack==="party"?`House Party · ${p.single?"Singles":"Taken"}`:(p.single?"Singles edition":"Taken edition");
+function applyWording(){
+  const x=w();
+  $("inviteBtn").textContent=x.invite;$("h-girls").textContent=x.crew;$("callGo").textContent=x.call;
+  $("guessLbl").textContent=`What do you reckon ${x.their} dare is?`;
+  $("guessIn").placeholder=`${x.They}'s trying to get someone to…`.replace("They's","They're");
+  $("ruleCall").textContent=`Think someone's mid-dare? Hit "${x.call}" with your guess. ${x.They} ${pack==="party"?"have":"has"} to own up if you're right.`;
+  $("packTag").textContent=(PACKS[pack]||PACKS.girls).name;
+}
+
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=initializeFirestore(app,{});
@@ -378,12 +544,13 @@ const link=()=>`${location.origin}${location.pathname}?g=${code}`;
 const ago=t=>{if(!t)return"just now";const s=(Date.now()-t.toMillis())/1000;return s<60?"just now":s<3600?`${Math.floor(s/60)} min ago`:s<86400?`${Math.floor(s/3600)} hr ago`:t.toDate().toLocaleDateString()};
 
 /* ---------- game setup ---------- */
-async function newGame(names){
+async function newGame(names,chosen){
+  pack=PACKS[chosen]?chosen:"girls";
   let c;
   for(let i=0;i<8;i++){c=Array.from({length:4},()=>ALPHA[Math.floor(Math.random()*ALPHA.length)]).join("");if(!(await getDoc(doc(db,"games",c))).exists())break}
   code=c;
   const b=writeBatch(db);
-  b.set(gRef(),{createdAt:serverTimestamp(),by:uid});
+  b.set(gRef(),{createdAt:serverTimestamp(),by:uid,pack});
   names.forEach((n,i)=>b.set(doc(collection(db,"games",code,"players")),{name:n,single:false,pts:0,caught:0,hasCard:false,claimedBy:null,call:null,order:i}));
   b.set(fRef(),{text:"The game is on. Trust nobody.",kind:"call",at:serverTimestamp()});
   await b.commit();
@@ -394,10 +561,12 @@ async function joinGame(c){
   c=c.toUpperCase().replace(/[^A-Z0-9]/g,"");
   const snap=await getDoc(doc(db,"games",c));
   if(!snap.exists()){toast(`No game called ${c}. Check the code?`);return false}
+  pack=PACKS[snap.data().pack]?snap.data().pack:"girls";
   if(c!==code)me=null;
   code=c;store();history.replaceState(null,"",`?g=${code}`);enter();return true;
 }
 function enter(){
+  applyWording();
   unsub.forEach(u=>u());unsub=[];
   $("codeTag").textContent=code;
   unsub.push(onSnapshot(collection(db,"games",code,"players"),s=>{
@@ -445,8 +614,9 @@ function confirmTakeover(p){
 
 /* ---------- drawing ---------- */
 function pick(p,avoid){
-  const pool=ANY.concat(p.single?SINGLE:TAKEN).filter(d=>!avoid.includes(d));
-  const list=pool.length?pool:ANY;
+  const P=PACKS[pack]||PACKS.girls;
+  const pool=P.any.concat(p.single?P.single:P.taken).filter(d=>!avoid.includes(d));
+  const list=pool.length?pool:P.any;
   return list[Math.floor(Math.random()*list.length)];
 }
 async function draw(){
@@ -473,7 +643,7 @@ async function win(){
     const b=writeBatch(db);
     b.update(pRef(me),{pts:increment(1),hasCard:false,call:null});
     b.set(sRef(me),{...secret,dare:null,swaps:1});
-    b.set(fRef(),{text:`${p.name} pulled it off! Her dare was: "${secret.dare}"`,kind:"win",at:serverTimestamp()});
+    b.set(fRef(),{text:`${p.name} pulled it off! ${w().Their} dare was: "${secret.dare}"`,kind:"win",at:serverTimestamp()});
     await b.commit();flipped=false;toast("Iconic. +1 point. Draw another!");
   }catch(e){oops(e,"saving your point")}
 }
@@ -487,8 +657,8 @@ $("dCall").addEventListener("close",async()=>{
   try{
     const b=writeBatch(db);
     b.update(pRef(t.id),{call:{by:mine?mine.name:"Someone",guess,at:Date.now()}});
-    b.set(fRef(),{text:`${mine?mine.name:"Someone"} is calling out ${t.name}!${guess?` Her guess: "${guess}"`:""}`,kind:"call",at:serverTimestamp()});
-    await b.commit();toast(`You called out ${t.name}. Now she has to own up…`);
+    b.set(fRef(),{text:`${mine?mine.name:"Someone"} is calling out ${t.name}!${guess?` ${w().Their} guess: "${guess}"`:""}`,kind:"call",at:serverTimestamp()});
+    await b.commit();toast(`You called out ${t.name}. Now ${w().has} to own up…`);
   }catch(e){oops(e,"calling her out")}
 });
 function checkCall(){
@@ -496,7 +666,7 @@ function checkCall(){
   if(lastCallSeen===p.call.at&&$("dCaught").open)return;
   lastCallSeen=p.call.at;
   $("caughtWho").textContent=`${p.call.by} reckons you're up to something.`;
-  $("caughtGuess").textContent=p.call.guess?`"${p.call.guess}"`:"She didn't say what. Was it obvious?";
+  $("caughtGuess").textContent=p.call.guess?`"${p.call.guess}"`:`${w().They} didn't say what. Was it obvious?`;
   $("caughtDare").textContent=secret&&secret.dare?secret.dare:"…";
   if(!$("dCaught").open)$("dCaught").showModal();
 }
@@ -506,7 +676,7 @@ $("ownUp").addEventListener("click",async()=>{
     const b=writeBatch(db);
     b.update(pRef(me),{caught:increment(1),hasCard:false,call:null});
     if(secret)b.set(sRef(me),{...secret,dare:null,swaps:1});
-    b.set(fRef(),{text:`Caught, darling! ${p.call?p.call.by:"Someone"} rumbled ${p.name}.${d?` Her dare was: "${d}"`:""}`,kind:"lose",at:serverTimestamp()});
+    b.set(fRef(),{text:`Caught, darling! ${p.call?p.call.by:"Someone"} rumbled ${p.name}.${d?` ${w().Their} dare was: "${d}"`:""}`,kind:"lose",at:serverTimestamp()});
     await b.commit();$("dCaught").close();flipped=false;toast("Caught! Shake it off and draw again.");
   }catch(e){oops(e,"owning up")}
 });
@@ -530,7 +700,7 @@ function renderBoard(){
     return `<li class="${mine?"me":""}">
       <div><div class="pname">${esc(x.name)}${mine?" (you)":""}</div><div class="meta">${x.single?"Single":"Taken"} · ${esc(status)}${x.caught?` · caught ${x.caught}×`:""}</div></div>
       <div class="score">${x.pts} pt${x.pts===1?"":"s"}</div>
-      <div class="acts">${!mine&&x.hasCard&&!x.call?`<button class="mini call" data-call="${esc(x.id)}">Call her out</button>`:""}</div></li>`}).join("");
+      <div class="acts">${!mine&&x.hasCard&&!x.call?`<button class="mini call" data-call="${esc(x.id)}">${w().call}</button>`:""}</div></li>`}).join("");
   $("tog").setAttribute("aria-checked",String(!!p.single));
 }
 function renderFeed(){
@@ -542,7 +712,7 @@ function renderCard(){
   const deck=$("deck");
   deck.classList.toggle("flip",!!dare&&flipped);
   $("acts").hidden=!(dare&&flipped);
-  $("fTag").textContent=p.single?"Singles edition":"Taken edition";
+  $("fTag").textContent=tagFor(p);
   $("fFor").textContent="Secret mission for "+p.name;
   $("fDare").textContent=dare||"";
   if($("dCaught").open&&dare)$("caughtDare").textContent=dare;
@@ -569,8 +739,9 @@ async function makeImage(p){
   c.textAlign="center";
   c.font="80px Shrikhand, cursive";c.lineWidth=14;c.strokeStyle="#2b0631";c.fillStyle="#ffe45c";
   c.strokeText("Caught, Darling!",W/2,120);c.fillText("Caught, Darling!",W/2,120);
-  c.fillStyle="#2b0631";c.beginPath();c.roundRect(W/2-170,y+60,340,64,32);c.fill();
-  c.fillStyle="#ffe45c";c.font="800 32px Figtree, sans-serif";c.fillText(p.single?"Singles edition":"Taken edition",W/2,y+103);
+  c.font="800 32px Figtree, sans-serif";const tg=p.tag,tw=c.measureText(tg).width+70;
+  c.fillStyle="#2b0631";c.beginPath();c.roundRect(W/2-tw/2,y+60,tw,64,32);c.fill();
+  c.fillStyle="#ffe45c";c.fillText(tg,W/2,y+103);
   c.fillStyle="#ff1f8e";c.font="56px Shrikhand, cursive";c.fillText("Secret mission for",W/2,y+210);c.fillText(p.name,W/2,y+280);
   c.fillStyle="#2b0631";let fs=64;c.font=`800 ${fs}px Figtree, sans-serif`;let L=wrap(c,p.dare,w-140);
   while(L.length>6&&fs>40){fs-=4;c.font=`800 ${fs}px Figtree, sans-serif`;L=wrap(c,p.dare,w-140)}
@@ -583,7 +754,7 @@ async function saveCard(){
   const p=meP();if(!p||!secret||!secret.dare)return;
   const btn=$("saveBtn");btn.disabled=true;btn.textContent="Glamming it up…";
   try{
-    const blob=await makeImage({name:p.name,single:p.single,dare:secret.dare});
+    const blob=await makeImage({name:p.name,single:p.single,dare:secret.dare,tag:tagFor(p)});
     const file=new File([blob],`caught-darling-${p.name.replace(/[^\w-]+/g,"-")}.png`,{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file],title:"My secret dare"});}catch(e){if(e.name!=="AbortError")showImg(blob,file.name)}
@@ -599,14 +770,14 @@ $("joinForm").addEventListener("submit",async e=>{e.preventDefault();try{await j
 $("newForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const names=[...new Set($("namesIn").value.split(/\n|,/).map(s=>s.trim().slice(0,24)).filter(Boolean))];
-  if(names.length<2){toast("You need at least two girls, darling");return}
+  if(names.length<2){toast("You need at least two players, darling");return}
   $("newBtn").disabled=true;
-  try{await newGame(names)}catch(x){oops(x,"starting the game")}finally{$("newBtn").disabled=false}
+  try{await newGame(names,(document.querySelector('input[name=pack]:checked')||{}).value)}catch(x){oops(x,"starting the game")}finally{$("newBtn").disabled=false}
 });
 $("whoList").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;const p=players.find(x=>x.id===b.dataset.id);if(p)claim(p)});
 $("addForm").addEventListener("submit",async e=>{
   e.preventDefault();const n=$("addName").value.trim().slice(0,24);if(!n)return;
-  if(players.some(p=>p.name.toLowerCase()===n.toLowerCase())){toast(`${n} is already on the list. Tap her name.`);return}
+  if(players.some(p=>p.name.toLowerCase()===n.toLowerCase())){toast(`${n} is already on the list. ${w().tap}.`);return}
   try{
     const r=doc(collection(db,"games",code,"players"));
     await setDoc(r,{name:n,single:false,pts:0,caught:0,hasCard:false,claimedBy:uid,call:null,order:Date.now()});
@@ -644,7 +815,7 @@ onAuthStateChanged(auth,u=>{
   const saved=recall();
   if(q){code=q.toUpperCase();me=saved.code===code?saved.me:null;}
   else if(saved.code){code=saved.code;me=saved.me||null;}
-  if(code){getDoc(doc(db,"games",code)).then(s=>{if(!s.exists()){toast(`Game ${code} doesn't exist any more.`);leave();return}store();enter();watchSecret()}).catch(e=>{oops(e,"loading the game");show("vHome")})}
+  if(code){getDoc(doc(db,"games",code)).then(s=>{if(!s.exists()){toast(`Game ${code} doesn't exist any more.`);leave();return}pack=PACKS[s.data().pack]?s.data().pack:"girls";store();enter();watchSecret()}).catch(e=>{oops(e,"loading the game");show("vHome")})}
   else route();
 });
 signInAnonymously(auth).catch(e=>{

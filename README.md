@@ -10,6 +10,7 @@ A camp dare game for a girls' weekend away. Everyone plays on her own phone: dra
 - Everyone opens the link and taps her own name. Her dare is stored so that only her phone can read it.
 - Tap the deck to draw, save the card to your photos, and tap "I pulled it off!" for a point. The dare is then revealed in the gossip feed.
 - Anyone can "Call her out" with a guess. She owns up (and is caught) or denies it.
+- Two packs, chosen when the game starts: **Girls Weekend** and **House Party** (mixed crowd, neutral wording). Each has dares for everyone plus Taken and Singles extras.
 - Singles mode is per player and swaps relationship dares for singles ones. One swap per card.
 
 ## Files
