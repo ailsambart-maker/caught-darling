@@ -1,10 +1,25 @@
 # Caught, Darling!
 
-A camp dare deck for a girls' weekend away. Each player draws a secret mission and has to pull it off without being caught.
+A camp dare game for a girls' weekend away. Everyone plays on her own phone: draw a secret dare, pull it off without anyone working out it's a dare, and call each other out.
 
-- Tap your name, then tap the deck to draw and flip your card
-- **Singles mode** is set per player and swaps the relationship dares for singles ones
-- **Save card as image** makes a shareable PNG of your dare
-- One swap per card; keep score in the side panel. Progress is saved in the browser on that device.
+**Play:** https://caught-darling.web.app
 
-It's a single static `index.html` with no build step. Open it directly, or serve it with GitHub Pages.
+## How it works
+
+- One person starts a game and gets a four-letter code and a link for the group chat.
+- Everyone opens the link and taps her own name. Her dare is stored so that only her phone can read it.
+- Tap the deck to draw, save the card to your photos, and tap "I pulled it off!" for a point. The dare is then revealed in the gossip feed.
+- Anyone can "Call her out" with a guess. She owns up (and is caught) or denies it.
+- Singles mode is per player and swaps relationship dares for singles ones. One swap per card.
+
+## Files
+
+- `public/index.html` is the whole app: one page with no build step, using Firebase Authentication (anonymous guests) and Cloud Firestore.
+- `firestore.rules` keeps each girl's dare private to her phone.
+- `.github/workflows/deploy.yml` publishes to Firebase Hosting on every push to `main`. It needs a repository secret named `FIREBASE_SERVICE_ACCOUNT` holding a Firebase service account key (Project settings > Service accounts > Generate new private key).
+
+## Firebase setup (once)
+
+1. Hosting: Build > Hosting > Get started.
+2. Database: Build > Firestore Database > Create database (production mode).
+3. Guests: Build > Authentication > Sign-in method > Anonymous > Enable.

@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    match /games/{game} {
+      allow read, create: if signedIn();
+
+      // The girls in a game. Anyone in the game can update scores and call-outs,
+      // but a name can only be claimed by your own phone (or released by you).
+      match /players/{player} {
+        allow read, create: if signedIn();
+        allow update: if signedIn() && (
+          request.resource.data.claimedBy == resource.data.claimedBy ||
+          request.resource.data.claimedBy == request.auth.uid ||
+          (resource.data.claimedBy == request.auth.uid && request.resource.data.claimedBy == null)
+        );
+      }
+
+      // Each girl's dare: only the phone that holds her name can read or write it.
+      match /secrets/{player} {
+        allow read, write: if signedIn() &&
+          get(/databases/$(database)/documents/games/$(game)/players/$(player)).data.claimedBy == request.auth.uid;
+      }
+
+      // The gossip feed: anyone in the game can read and post, nobody can edit history.
+      match /feed/{entry} {
+        allow read, create: if signedIn();
+      }
+    }
+  }
+}
