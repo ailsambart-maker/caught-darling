@@ -29,6 +29,3 @@ jobs:
       - name: Publish the game
         run: npx --yes firebase-tools@13 deploy --only hosting --project caught-darling --non-interactive
 
-      - name: Publish the database rules
-        continue-on-error: true
-        run: npx --yes firebase-tools@13 deploy --only firestore:rules --project caught-darling --non-interactive

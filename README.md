@@ -15,11 +15,11 @@ A camp dare game for a girls' weekend away. Everyone plays on her own phone: dra
 ## Files
 
 - `public/index.html` is the whole app: one page with no build step, using Firebase Authentication (anonymous guests) and Cloud Firestore.
-- `firestore.rules` keeps each girl's dare private to her phone.
+- `firestore.rules` keeps each girl's dare private to her phone. The publish workflow can't change database rules, so after editing this file, paste it into Firebase > Firestore Database > Rules and click Publish.
 - `.github/workflows/deploy.yml` publishes to Firebase Hosting on every push to `main`. It needs a repository secret named `FIREBASE_SERVICE_ACCOUNT` holding a Firebase service account key (Project settings > Service accounts > Generate new private key).
 
 ## Firebase setup (once)
 
 1. Hosting: Build > Hosting > Get started.
-2. Database: Build > Firestore Database > Create database (production mode).
+2. Database: Build > Firestore Database > Create database (production mode), then paste `firestore.rules` into its Rules tab and click Publish.
 3. Guests: Build > Authentication > Sign-in method > Anonymous > Enable.
